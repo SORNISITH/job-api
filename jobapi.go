@@ -183,10 +183,15 @@ func (m *Module) addEvery(ctx context.Context, name string, interval time.Durati
 		err := m.config.DB.QueryRowContext(ctx, m.sql("SELECT COUNT(*) FROM {t} WHERE id = ?"), id).Scan(&count)
 		return count > 0, err
 	}
-	if found, err := exists(); found || err != nil {
+	next := time.Now().Add(interval)
+	if found, err := exists(); err != nil {
+		return err
+	} else if found {
+		// A shorter interval counts at once, tries = 0 leaves a running job alone.
+		_, err := m.exec(ctx, "UPDATE {t} SET run_at = ? WHERE id = ? AND tries = 0 AND run_at > ?", next.UnixMilli(), id, next.UnixMilli())
 		return err
 	}
-	err := m.insert(ctx, id, name, "null", time.Now().Add(interval))
+	err := m.insert(ctx, id, name, "null", next)
 	if err == nil {
 		return nil
 	}
@@ -268,7 +273,7 @@ func (m *Module) finish(j job, jobErr error) error {
 	repeats = repeats && j.id == "every:"+j.name
 	message := ""
 	if jobErr != nil {
-		message = strings.ToValidUTF8(jobErr.Error(), "?")
+		message = strings.ReplaceAll(strings.ToValidUTF8(jobErr.Error(), "?"), "\x00", "?") // PostgreSQL refuses these
 		if runes := []rune(message); len(runes) > 1000 {
 			message = string(runes[:1000])
 		}

@@ -183,3 +183,17 @@ func TestPostgresPlaceholders(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestShorterInterval(t *testing.T) {
+	db := openDB(t)
+	run := func(context.Context) error { return nil }
+	for _, interval := range []time.Duration{30 * 24 * time.Hour, time.Hour, 48 * time.Hour} {
+		m := New(Config{DB: db})
+		m.Every("clean", interval, run)
+		start(t, m)
+	}
+	var at int64
+	if err := db.QueryRow("SELECT run_at FROM nz_jobs").Scan(&at); err != nil || time.Until(time.UnixMilli(at)) > time.Hour {
+		t.Fatalf("next run in %s, err %v", time.Until(time.UnixMilli(at)), err)
+	}
+}
