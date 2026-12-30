@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>job-api example</title>
+<style>
+body{margin:0;padding:1rem;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
+main{max-width:46rem;margin:auto;display:grid;gap:1rem}
+.bar{display:flex;justify-content:flex-end}
+.card{background:var(--nz-panel,#fff);border:var(--nz-border,1px solid #ccc);border-radius:var(--nz-round,0);padding:1rem;box-shadow:var(--nz-shadow,none)}
+input,button,select{font:inherit;padding:.4rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}
+button{background:var(--nz-primary,#1f5fa8);color:var(--nz-on-primary,#fff);border-color:var(--nz-primary,#1f5fa8);cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--nz-muted,#636363)}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+  <label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+</div>
+<h1>job-api</h1>
+<p class="muted">Jobs are saved in an in-memory SQLite table and run in the background (poll every 50ms).</p>
+<form class="card" id="form">
+  <h2>Add a job</h2>
+  <p><input id="name" value="Sokha" placeholder="Name" required> <button>Add greet job</button> <span id="msg" role="status" class="muted"></span></p>
+</form>
+<div class="card">
+  <h2>Finished jobs</h2>
+  <pre id="out"></pre>
+</div>
+</main>
+<script>
+const out = document.getElementById('out'), msg = document.getElementById('msg')
+async function load() {
+  const res = await fetch('/api/log')
+  const list = await res.json()
+  out.textContent = list.map(e => e.at + '  ' + e.job + ': ' + e.result).join('\n')
+}
+document.getElementById('form').onsubmit = async e => {
+  e.preventDefault()
+  const res = await fetch('/api/jobs', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: document.getElementById('name').value})})
+  msg.textContent = res.ok ? 'Queued.' : 'Error: ' + (await res.json()).error
+}
+load()
+setInterval(load, 500)
+</script>
+</body>
+</html>
