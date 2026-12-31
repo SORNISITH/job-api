@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nz-live="{{if .}}1{{end}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +32,314 @@ pre{white-space:pre-wrap;word-break:break-word}
   <pre id="out"></pre>
 </div>
 </main>
+<!-- nz-static-start -->
+<script>
+(() => {
+  if (document.documentElement.dataset.nzLive === '1') return;
+
+  const THEMES = [
+    ['default','light dark','light-dark(#f2f2f2,#14171b)','light-dark(#fff,#1c2025)','light-dark(#e9e9e9,#272c33)','light-dark(#c8c8c8,#3d444d)','light-dark(#dcdcdc,#2e343b)','light-dark(#222,#dfe3e8)','light-dark(#636363,#9ba4ae)','light-dark(#1f5fa8,#7db7f2)','light-dark(#fff,#08213a)','light-dark(#1a7f37,#62cf7f)','light-dark(#c0392b,#ff8f82)','light-dark(#8a5a00,#e6b450)','#1f2d3d','#fff','Iosevka,"Iosevka Term",ui-monospace,Menlo,Consolas,"Noto Sans Khmer",monospace','12px','0','1px solid var(--nz-line)','none'],
+    ['gruvbox-dark','dark','#282828','#32302f','#3c3836','#665c54','#504945','#ebdbb2','#bdae93','#83a598','#282828','#b8bb26','#fb7a68','#fabd2f','#1d2021','#ebdbb2'],
+    ['gruvbox-light','light','#f2e5bc','#fbf1c7','#ebdbb2','#bdae93','#d5c4a1','#3c3836','#665c54','#076678','#fbf1c7','#5f5b0a','#9d0006','#7c4f00','#3c3836','#fbf1c7'],
+    ['nord','dark','#2e3440','#3b4252','#434c5e','#5b6780','#4c566a','#eceff4','#c3ccdb','#88c0d0','#2e3440','#a3be8c','#eba0a6','#ebcb8b','#242933','#eceff4'],
+    ['dracula','dark','#282a36','#343746','#44475a','#6272a4','#4b4f66','#f8f8f2','#b9c0dc','#bd93f9','#282a36','#50fa7b','#ff8585','#f1fa8c','#191a21','#f8f8f2'],
+    ['tokyo-night','dark','#1a1b26','#24283b','#292e42','#414868','#343a55','#c0caf5','#9aa5ce','#7aa2f7','#1a1b26','#9ece6a','#f7768e','#e0af68','#16161e','#c0caf5'],
+    ['catppuccin-mocha','dark','#181825','#1e1e2e','#313244','#585b70','#45475a','#cdd6f4','#a6adc8','#89b4fa','#1e1e2e','#a6e3a1','#f38ba8','#f9e2af','#11111b','#cdd6f4'],
+    ['catppuccin-latte','light','#e6e9ef','#fafbfd','#dce0e8','#acb0be','#ccd0da','#4c4f69','#5c5f77','#1a5ae0','#ffffff','#2b7a1c','#c40d35','#875300','#4c4f69','#eff1f5'],
+    ['solarized-dark','dark','#002b36','#073642','#0d4452','#3b6671','#1f4f5b','#eee8d5','#a3b1b1','#53ade8','#002b36','#b1c100','#ff8f87','#e0ad1c','#00212b','#eee8d5'],
+    ['solarized-light','light','#eee8d5','#fdf6e3','#e6dfca','#bdb59f','#d6cfba','#073642','#556a71','#1a69a4','#fdf6e3','#5a6600','#bd211d','#7d5b00','#073642','#fdf6e3'],
+    ['one-dark','dark','#21252b','#282c34','#333842','#5c6370','#3e4451','#d7dae0','#abb2bf','#61afef','#21252b','#98c379','#ec8f96','#e5c07b','#181a1f','#d7dae0'],
+    ['kanagawa','dark','#1f1f28','#2a2a37','#363646','#54546d','#3f3f52','#dcd7ba','#a6a69c','#7e9cd8','#16161d','#98bb6c','#f08a94','#e6c384','#16161d','#dcd7ba'],
+    ['everforest','dark','#2d353b','#343f44','#3d484d','#5c6a72','#475258','#d3c6aa','#b3bbae','#a7c080','#2d353b','#83c092','#f0a0a1','#dbbc7f','#232a2e','#d3c6aa'],
+    ['rose-pine','dark','#191724','#1f1d2e','#26233a','#524f67','#403d52','#e0def4','#a39fbd','#c4a7e7','#191724','#9ccfd8','#eb6f92','#f6c177','#12101a','#e0def4'],
+    ['zenburn','dark','#383838','#3f3f3f','#4f4f4f','#6f6f6f','#5a5a5a','#dcdccc','#c0c0b0','#8cd0d3','#2b2b2b','#9fc59f','#ecb3b3','#f0dfaf','#2b2b2b','#dcdccc'],
+    ['modus-operandi','light','#f2f2f2','#ffffff','#e0e0e0','#9f9f9f','#c4c4c4','#000000','#595959','#0031a9','#ffffff','#006800','#a60000','#6f5500','#1e1e1e','#ffffff'],
+    ['modus-vivendi','dark','#000000','#1e1e1e','#303030','#646464','#535353','#ffffff','#a8a8a8','#2fafff','#000000','#44bc44','#ff7f79','#d0bc00','#0d0e1c','#ffffff']
+  ];
+  const TKEYS = ['scheme','bg','panel','head','line','line2','text','muted','primary','on-primary','good','bad','warn','nav','on-nav','font','gap','round','border','shadow'];
+
+  function themeCSS(name) {
+    const t = THEMES.find(x => x[0] === name) || THEMES[0];
+    const parts = [];
+    for (let i = 0; i < TKEYS.length; i++) {
+      if (t[i + 1]) parts.push('--nz-' + TKEYS[i] + ':' + t[i + 1]);
+    }
+    return ':root{' + parts.join(';') + ';color-scheme:' + (t[1] || 'light dark') + '}';
+  }
+
+  let currentTheme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('nz_static_theme') || '';
+  if (!THEMES.some(t => t[0] === currentTheme)) currentTheme = '';
+
+  function applyTheme(name) {
+    currentTheme = name || '';
+    try { localStorage.setItem('nz_static_theme', currentTheme); } catch {}
+    let st = document.getElementById('nz-theme');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'nz-theme';
+      document.head.appendChild(st);
+    }
+    st.textContent = themeCSS(currentTheme);
+    document.querySelectorAll('select').forEach(sel => {
+      if (sel.id === 'theme' || (sel.getAttribute('onchange') || '').includes('?theme=')) {
+        sel.value = currentTheme;
+      }
+    });
+    if (window.__nzOnTheme) window.__nzOnTheme(currentTheme);
+  }
+
+  // Populate theme dropdowns (replaces unrendered template tags)
+  document.querySelectorAll('select').forEach(sel => {
+    const oc = sel.getAttribute('onchange') || '';
+    if (sel.id === 'theme' || oc.includes('?theme=')) {
+      sel.removeAttribute('onchange');
+      sel.replaceChildren();
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'Default';
+      sel.appendChild(defOpt);
+      for (const t of THEMES) {
+        if (t[0] === 'default') continue;
+        const o = document.createElement('option');
+        o.value = t[0];
+        o.textContent = t[0];
+        sel.appendChild(o);
+      }
+      sel.value = currentTheme;
+      sel.addEventListener('change', () => applyTheme(sel.value));
+    }
+  });
+
+  // Insert static preview notice bar
+  const bar = document.querySelector('header, .bar');
+  if (bar && !document.getElementById('nz-static-bar')) {
+    const notice = document.createElement('div');
+    notice.id = 'nz-static-bar';
+    notice.style.cssText = 'padding:.35rem 1rem;font-size:.82rem;background:var(--nz-head,#e9e9e9);color:var(--nz-muted,#636363);border-bottom:1px solid var(--nz-line,#c8c8c8);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap';
+    notice.innerHTML = '<span>Static preview — run <code>go run .</code> locally for live Go endpoints</span>';
+    bar.insertAdjacentElement('afterend', notice);
+  }
+
+  const TPL_RE = new RegExp('\\x7b\\x7b[\\s\\S]*?\\x7d\\x7d', 'g');
+  if (TPL_RE.test(document.title)) {
+    document.title = document.title.replace(TPL_RE, '').replace(/^\s*-\s*/, '').trim() || 'Example';
+  }
+
+  // Shared response & helper constructors
+  const nz = {
+    themes: THEMES,
+    themeCSS: () => themeCSS(currentTheme),
+    currentTheme: () => currentTheme,
+    applyTheme,
+    esc: s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),
+    json(data, status = 200, headers = {}) {
+      return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers } });
+    },
+    text(body, status = 200, type = 'text/plain; charset=utf-8', headers = {}) {
+      return new Response(body, { status, headers: { 'Content-Type': type, ...headers } });
+    },
+    html(body, status = 200, headers = {}) {
+      return new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers } });
+    },
+    empty(status = 204, headers = {}) {
+      return new Response(null, { status, headers });
+    },
+    async body(init) {
+      const b = init && init.body;
+      if (b == null) return { raw: '', json: null, form: null };
+      if (typeof b === 'string') {
+        let j = null;
+        try { j = JSON.parse(b); } catch {}
+        return { raw: b, json: j, form: new URLSearchParams(b) };
+      }
+      if (b instanceof URLSearchParams) return { raw: b.toString(), json: null, form: b };
+      if (b instanceof FormData) return { raw: '', json: null, form: b };
+      return { raw: String(b), json: null, form: null };
+    },
+    download(name, content, mime) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    },
+    modal(title, bodyHTML) {
+      let dlg = document.getElementById('nz-static-modal');
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'nz-static-modal';
+        dlg.style.cssText = 'max-width:48rem;width:calc(100% - 2rem);padding:0;border:var(--nz-border,1px solid #ccc);border-radius:var(--nz-round,0);background:var(--nz-panel,#fff);color:var(--nz-text,#222);font:15px/1.5 var(--nz-font,system-ui,sans-serif)';
+        document.body.appendChild(dlg);
+      }
+      dlg.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;background:var(--nz-head,#e9e9e9);border-bottom:1px solid var(--nz-line,#ccc)"><b>${nz.esc(title)}</b><button type="button" id="nz-modal-close" style="font:inherit;padding:.25rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);cursor:pointer">Close</button></div><div style="padding:1rem;max-height:75vh;overflow:auto">${bodyHTML}</div>`;
+      dlg.querySelector('#nz-modal-close').onclick = () => dlg.close();
+      dlg.showModal();
+      return dlg;
+    },
+    wrapDoc(title, bodyHTML, scriptCode = '') {
+      const bridge = `<script>
+        if (!window.__nzBridge) {
+          window.__nzBridge = true;
+          const realFetch = window.fetch.bind(window);
+          window.fetch = (input, init) => {
+            const u = typeof input === 'string' ? input : (input && input.url) || '';
+            if (u.startsWith('/') || (!/^[a-z]+:/i.test(u) && !u.startsWith('#'))) {
+              return window.parent.__nzStaticFetch(input, init);
+            }
+            return realFetch(input, init);
+          };
+          document.addEventListener('click', e => {
+            const a = e.target.closest('a[href]');
+            if (!a) return;
+            const h = a.getAttribute('href') || '';
+            if (h.startsWith('/') || h.startsWith('?')) {
+              e.preventDefault();
+              window.parent.__nzStaticNavigate(h);
+            }
+          });
+        }
+      <\/script>`;
+      return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${nz.esc(title)}</title><style id="nz-theme">${themeCSS(currentTheme)}</style><style>
+        *{box-sizing:border-box}body{margin:0;padding:1rem;font:15px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
+        .wrap{max-width:56rem;margin:auto;display:grid;gap:1rem}
+        .card{background:var(--nz-panel,#fff);border:var(--nz-border,1px solid #ccc);border-radius:var(--nz-round,0);padding:1rem;box-shadow:var(--nz-shadow,none)}
+        .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem}
+        h1,h2,h3{margin:0 0 .4rem}a{color:var(--nz-primary,#1f5fa8)}
+        button,input,select,textarea{font:inherit;padding:.4rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}
+        button,.btn{display:inline-block;text-decoration:none;background:var(--nz-primary,#1f5fa8);color:var(--nz-on-primary,#fff);border:1px solid var(--nz-primary,#1f5fa8);cursor:pointer;padding:.4rem .7rem}
+        button.alt{background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-color:var(--nz-line,#ccc)}
+        table{width:100%;border-collapse:collapse}th,td{padding:.45rem .6rem;border-bottom:1px solid var(--nz-line2,#dcdcdc);text-align:left}th{color:var(--nz-muted,#636363);background:var(--nz-head,#e9e9e9)}
+        .muted{color:var(--nz-muted,#636363)}.good{color:var(--nz-good,#1a7f37)}.bad{color:var(--nz-bad,#c0392b)}.warn{color:var(--nz-warn,#8a5a00)}
+        .badge{display:inline-block;padding:.15rem .5rem;background:var(--nz-head,#e9e9e9);border:1px solid var(--nz-line,#ccc);font-size:.82rem}
+        pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--nz-head,#e9e9e9);padding:.6rem;margin:0}
+      </style></head><body><div class="wrap">${bodyHTML}</div>${bridge}${scriptCode ? '<script>' + scriptCode + '<\/script>' : ''}</body></html>`;
+    }
+  };
+
+  window.__nzStatic = nz;
+  applyTheme(currentTheme);
+
+const entries = [{ at: new Date().toISOString(), job: 'greet', result: 'Hello Dara' }];
+window.__nzHandler = (method, path, q, body) => {
+  if (path === '/api/log' && method === 'GET') return nz.json(entries);
+  if (path === '/api/jobs' && method === 'POST') {
+    const name = String((body.json || {}).name || '').trim();
+    if (!name) return nz.json({ error: 'name is required' }, 400);
+    setTimeout(() => { entries.push({ at: new Date().toISOString(), job: 'greet', result: 'Hello ' + name }); }, 60);
+    return nz.empty(204);
+  }
+};
+
+  const realFetch = window.fetch.bind(window);
+  async function dispatch(input, init = {}) {
+    const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+    if (!rawUrl.startsWith('/') && /^[a-z]+:/i.test(rawUrl) && !rawUrl.startsWith(location.origin)) {
+      return realFetch(input, init);
+    }
+    const u = new URL(rawUrl, 'http://nz.local');
+    const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    const hdrs = new Headers((init && init.headers) || (input && input.headers) || {});
+    const body = await nz.body(init);
+    const handler = window.__nzHandler;
+    if (handler) {
+      const res = await handler(method, u.pathname, u.searchParams, body, hdrs, init, u);
+      if (res) return res;
+    }
+    return nz.json({ error: 'virtual route not found: ' + method + ' ' + u.pathname }, 404);
+  }
+  window.fetch = dispatch;
+  window.__nzStaticFetch = dispatch;
+
+  // Virtual iframe routing
+  const frames = [...document.querySelectorAll('iframe')];
+  function loadFrame(fr, path) {
+    const u = new URL(path || '/', 'http://nz.local');
+    fr.dataset.nzSrc = path;
+    const render = window.__nzRenderPage;
+    if (render) {
+      const html = render(u.pathname, u.searchParams, u.hash);
+      if (html != null) {
+        fr.removeAttribute('src');
+        fr.srcdoc = html;
+        return;
+      }
+    }
+    fr.removeAttribute('src');
+    fr.srcdoc = nz.wrapDoc('Preview', `<div class="card"><h2>${nz.esc(u.pathname)}</h2><p class="muted">Static preview for <code>${nz.esc(path)}</code>.</p></div>`);
+  }
+  window.__nzStaticNavigate = path => {
+    if (frames.length) {
+      loadFrame(frames[0], path);
+      return;
+    }
+    if (window.__nzOnNavigate) window.__nzOnNavigate(path);
+  };
+  for (const fr of frames) {
+    const initSrc = fr.getAttribute('src');
+    Object.defineProperty(fr, 'src', {
+      configurable: true,
+      get() { return fr.dataset.nzSrc || ''; },
+      set(v) { loadFrame(fr, String(v)); }
+    });
+    if (initSrc) loadFrame(fr, initSrc);
+  }
+  window.__nzOnTheme = () => {
+    for (const fr of frames) {
+      if (fr.dataset.nzSrc) loadFrame(fr, fr.dataset.nzSrc);
+    }
+  };
+
+  // Intercept plain form submissions (without JS onsubmit) & relative <a href>
+  document.addEventListener('submit', async e => {
+    const form = e.target;
+    if (!form || form.onsubmit || e.defaultPrevented) return;
+    if (!window.__nzHandler) return;
+    const action = form.getAttribute('action') || location.pathname;
+    if (/^[a-z]+:/i.test(action)) return;
+    e.preventDefault();
+    const method = (form.getAttribute('method') || 'GET').toUpperCase();
+    const fd = new FormData(form);
+    const u = new URL(action, 'http://nz.local');
+    const res = await window.__nzHandler(method, u.pathname, u.searchParams, { raw: '', json: Object.fromEntries(fd), form: fd }, new Headers(), { method, body: fd }, u);
+    if (window.__nzAfterForm) window.__nzAfterForm(form, res);
+  });
+
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented) return;
+    const href = a.getAttribute('href') || '';
+    if (!href || href === '#' || href.startsWith('#') || /^[a-z]+:/i.test(href)) return;
+    if (a.hasAttribute('download')) return;
+    e.preventDefault();
+    if (window.__nzOnLink && await window.__nzOnLink(href, a)) return;
+    if (frames.length && a.target !== '_top') {
+      loadFrame(frames[0], href);
+      return;
+    }
+    if (window.__nzHandler) {
+      const u = new URL(href, 'http://nz.local');
+      const res = await window.__nzHandler('GET', u.pathname, u.searchParams, { raw: '', json: null, form: null }, new Headers(), {}, u);
+      if (res) {
+        const disp = res.headers.get('Content-Disposition') || '';
+        const ct = res.headers.get('Content-Type') || '';
+        const txt = await res.text();
+        if (disp.includes('attachment')) {
+          const m = disp.match(/filename="?([^"]+)"?/);
+          nz.download(m ? m[1] : 'download.txt', txt, ct);
+        } else if (ct.includes('html')) {
+          nz.modal(href, `<iframe style="width:100%;height:60vh;border:0" srcdoc="${nz.esc(txt)}"></iframe>`);
+        } else {
+          nz.modal(href, `<pre>${nz.esc(txt)}</pre>`);
+        }
+      }
+    }
+  });
+})();
+</script>
+<!-- nz-static-end -->
 <script>
 const out = document.getElementById('out'), msg = document.getElementById('msg')
 async function load() {
